@@ -1,0 +1,67 @@
+plugins {
+    id 'org.springframework.boot' version '3.3.2'
+    id 'io.spring.dependency-management' version '1.1.6'
+    id 'org.jetbrains.kotlin.jvm' version '1.9.24'
+    id 'org.jetbrains.kotlin.plugin.spring' version '1.9.24'
+}
+
+group = 'org.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.jetbrains.kotlin:kotlin-reflect'
+
+    implementation 'com.github.pengrad:java-telegram-bot-api:7.8.0'
+    implementation("com.google.code.gson:gson:2.9.0")
+    implementation "com.fasterxml.jackson.module:jackson-module-kotlin:2.14.2"
+
+    implementation("org.jsoup:jsoup:1.22.1")
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll '-Xjsr305=strict'
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('test') {
+    enabled = false
+}
+
+jar {
+    enabled = false
+}
+
+bootJar {
+    archiveBaseName.set("gsm-arena-bot")
+    archiveVersion = ''
+
+    copy {
+        from file('service.properties')
+        into file('build/libs')
+    }
+}
+
+tasks.register('copyJar', Copy){
+    from file('build/libs/gsm-arena-bot.jar')
+    into project.rootDir
+}
