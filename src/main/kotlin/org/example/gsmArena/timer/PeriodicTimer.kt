@@ -1,26 +1,29 @@
 package org.example.gsmArena.timer
 
 import com.pengrad.telegrambot.TelegramBot
+import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.configuration.Configuration
-import org.example.gsmArena.service.getAdsData
+import org.example.gsmArena.service.DataRetrieving
 import org.springframework.stereotype.Service
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+
+var DEFAULT_PERIOD: Duration = 30.minutes
 
 @Service
-class PeriodicTimer(val config: Configuration) {
+class PeriodicTimer(val config: Configuration, val dataRetrieving: DataRetrieving) {
 
-    var period: Duration = 1.hours
+    var period: Duration = DEFAULT_PERIOD
     lateinit var bot: TelegramBot
 
     private var isRunning = false
     private var thread: Thread? = null
 
-    fun start(period: Duration, bot: TelegramBot) {
+    fun start(period: Duration = DEFAULT_PERIOD, bot: TelegramBot) {
         this.period = period
         this.bot = bot
 
@@ -36,23 +39,47 @@ class PeriodicTimer(val config: Configuration) {
         }
     }
 
-    fun stop() {
+    private fun stop() {
         isRunning = false
         thread?.interrupt()
     }
 
+    fun stop(chatId: Long?, bot: TelegramBot) {
+        stop()
+        bot.execute(SendMessage(chatId, "Stop scheduler"))
+        LOGGER.info("stop schedule")
+    }
+
+    fun newTimer(chatId: Long?, bot: TelegramBot, text: String) {
+        val parts = text.split(" ")
+
+        if (parts.size == 2) {
+            try {
+                val num1 = parts[1].toInt()
+
+                stop()
+                start(num1.minutes, bot)
+
+                bot.execute(SendMessage(chatId, "Schedule set to $num1 minutes"))
+            } catch (_: NumberFormatException) {
+                bot.execute(SendMessage(chatId, "Please enter a number"))
+            }
+        } else {
+            stop()
+            start(DEFAULT_PERIOD, bot)
+
+            bot.execute(SendMessage(chatId, "Schedule set to 30 minutes"))
+        }
+    }
+
     private fun onTimerTick() {
-        val dateTimePlus3 = getCurrentDataTime()
+        val dateTimePlus3 = ZonedDateTime.now(ZoneOffset.ofHours(3))
 
         if (dateTimePlus3.hour in 7..23) {
-            getAdsData(config.chatId, bot)
+            dataRetrieving.getAdsData(config.chatId, bot)
         } else {
             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
             LOGGER.info("I'm sleeping: ${dateTimePlus3.format(formatter)}")
         }
-    }
-
-    private fun getCurrentDataTime(): ZonedDateTime {
-        return ZonedDateTime.now(ZoneOffset.ofHours(3))
     }
 }

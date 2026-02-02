@@ -4,9 +4,6 @@ import org.springframework.stereotype.Component
 import java.io.FileInputStream
 import java.util.*
 
-const val URL_1 = "https://gsmarena.by/catalog/apple-iphone-17-256gb.html"
-const val URL_2 = "https://gsmarena.by/catalog/apple-iphone-16-pro-128gb.html"
-
 @Component
 class Configuration {
 
