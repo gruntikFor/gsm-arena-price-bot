@@ -10,7 +10,6 @@ import java.net.URL
 
 private const val POST = "POST"
 private const val GET = "GET"
-private const val PRICE_SELECTOR = "span.priceVal"
 
 fun simplePost(url: String, pair: Pair<String, String>): Int {
     val connection = URL(url).openConnection() as HttpURLConnection
@@ -20,25 +19,35 @@ fun simplePost(url: String, pair: Pair<String, String>): Int {
     return connection.responseCode
 }
 
-fun simpleGet(url: String): Data {
-    val connection = URL(url).openConnection() as HttpURLConnection
-    connection.requestMethod = GET
+fun simpleGet(urlString: String, priceSelector: String): Data? {
+    try {
+        val url = URL(urlString)
 
-    val responseCode = connection.responseCode
-    LOGGER.info(connection.responseMessage)
+        val connection = url.openConnection() as HttpURLConnection
+        connection.requestMethod = GET
 
-    if (responseCode == HttpURLConnection.HTTP_OK) {
-        val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
-        val html = inputReader.use { it.readText() }
+        val responseCode = connection.responseCode
+        LOGGER.info(connection.responseMessage)
 
-        val parse = Jsoup.parse(html)
-        val title = parse.title()
+        if (responseCode == HttpURLConnection.HTTP_OK) {
+            val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
+            val html = inputReader.use { it.readText() }
 
-        val select = parse.select(PRICE_SELECTOR)
-        val price = select[0].text()
-        return Data(title, price)
+            val parse = Jsoup.parse(html)
+            val title = parse.title()
+
+            val select = parse.select(priceSelector).ifEmpty {
+                throw RuntimeException("No prices from $urlString and $priceSelector")
+            }
+
+            val price = select[0].text()
+            return Data(url.host, title, price)
+        }
+    } catch (e: Exception) {
+        LOGGER.error(e.stackTraceToString())
+        LOGGER.error("Cannot get data from URL $urlString")
     }
 
-    throw RuntimeException("Unexpected response code: $responseCode")
+    return null
 }
 

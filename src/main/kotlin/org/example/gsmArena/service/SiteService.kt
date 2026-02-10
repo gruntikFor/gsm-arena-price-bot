@@ -1,0 +1,46 @@
+package org.example.gsmArena.service
+
+import com.pengrad.telegrambot.TelegramBot
+import com.pengrad.telegrambot.request.SendMessage
+import org.example.gsmArena.db.Database
+import org.example.gsmArena.model.SiteData
+import org.springframework.stereotype.Service
+
+@Service
+class SiteService(val database: Database) {
+
+    fun addSite(chatId: Long, bot: TelegramBot, text: String) {
+        val parts = text.split(" ")
+
+        if (parts.size == 3) {
+            try {
+                val siteData = SiteData(chatId = chatId, url = parts[1], selector = parts[2])
+                database.addSite(siteData)
+
+                bot.execute(SendMessage(chatId, "New site added for $chatId"))
+            } catch (_: NumberFormatException) {
+                bot.execute(SendMessage(chatId, "Please enter a number"))
+            }
+        } else {
+            bot.execute(
+                SendMessage(
+                    chatId, "Wrong message format. " +
+                            "Please enter in format: /add_site http://vk.com/item .selectorClass"
+                )
+            )
+        }
+    }
+
+    fun sites(chatId: Long, bot: TelegramBot) {
+        val prettyMessage = prettyAdsMessage(database.getSites())
+            .ifEmpty { "Ads list is empty" }
+
+        bot.execute(SendMessage(chatId, prettyMessage))
+    }
+
+    fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
+        return filteredItems.mapIndexed { index, it ->
+            String.format("%d. site: %s %s", index + 1, it.url, it.selector)
+        }.toList().joinToString("\n")
+    }
+}

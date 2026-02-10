@@ -4,7 +4,7 @@ import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.configuration.Configuration
-import org.example.gsmArena.service.DataRetrieving
+import org.example.gsmArena.service.DataRetrievingService
 import org.springframework.stereotype.Service
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.minutes
 var DEFAULT_PERIOD: Duration = 30.minutes
 
 @Service
-class PeriodicTimer(val config: Configuration, val dataRetrieving: DataRetrieving) {
+class PeriodicTimer(val config: Configuration, val dataRetrievingService: DataRetrievingService) {
 
     var period: Duration = DEFAULT_PERIOD
     lateinit var bot: TelegramBot
@@ -75,8 +75,8 @@ class PeriodicTimer(val config: Configuration, val dataRetrieving: DataRetrievin
     private fun onTimerTick() {
         val dateTimePlus3 = ZonedDateTime.now(ZoneOffset.ofHours(3))
 
-        if (dateTimePlus3.hour in 7..23) {
-            dataRetrieving.getAdsData(config.chatId, bot)
+        if (dateTimePlus3.hour in 9..23) {
+            dataRetrievingService.getAdsData(config.chatId, bot)
         } else {
             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
             LOGGER.info("I'm sleeping: ${dateTimePlus3.format(formatter)}")
