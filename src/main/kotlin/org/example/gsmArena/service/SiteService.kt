@@ -4,18 +4,27 @@ import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.SiteData
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service
-class SiteService(val database: Database) {
+class SiteService {
+
+    @Autowired
+    lateinit var database: Database
 
     fun addSite(chatId: Long, bot: TelegramBot, text: String) {
         val parts = text.split(" ")
 
         if (parts.size == 3) {
             try {
-                val siteData = SiteData(chatId = chatId, url = parts[1], selector = parts[2])
-                database.addSite(siteData)
+                val siteData = SiteData(chatId = chatId, title = "no title", url = parts[1], selector = parts[2])
+                database.addSite(chatId, siteData)
+                database.getSites()
+
+                println("sites size")
+                println(database.getSites().size)
+                //try to get data for add title and validate ad
 
                 bot.execute(SendMessage(chatId, "New site added for $chatId"))
             } catch (_: NumberFormatException) {
