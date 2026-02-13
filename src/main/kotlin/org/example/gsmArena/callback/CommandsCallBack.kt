@@ -22,6 +22,7 @@ class CommandsCallBack(
             when {
                 text == "/start" || text == "/info" -> dataRetrievingService.getAdsData(chatId, bot)
                 text == "/stop" -> periodicTimer.stop(chatId, bot)
+                text == "/clear" -> siteService.clear(chatId, bot)
                 text.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
                 text.startsWith("/add_site") -> siteService.addSite(chatId, bot, text)
                 text.startsWith("/ads") -> siteService.sites(chatId, bot)

@@ -3,8 +3,12 @@ package org.example.gsmArena.configuration
 import com.mongodb.ConnectionString
 import com.mongodb.MongoClientSettings
 import com.mongodb.kotlin.client.MongoClient
+import com.mongodb.kotlin.client.MongoCollection
 import org.bson.codecs.configuration.CodecRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
+import org.example.gsmArena.db.Database
+import org.example.gsmArena.db.FakeDB
+import org.example.gsmArena.db.MongoDB
 import org.example.gsmArena.model.SiteData
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
@@ -12,6 +16,16 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 class MongoConfiguration {
+
+    @Bean("mongoDB")
+    fun mongoDB(mongoCollection: MongoCollection<SiteData>): Database {
+        return MongoDB(mongoCollection)
+    }
+
+    @Bean("fakeDB")
+    fun fakeDB(mongoCollection: MongoCollection<SiteData>): Database {
+        return FakeDB(mongoCollection)
+    }
 
     @Value("\${spring.data.mongodb.uri}")
     private lateinit var mongoUrl: String

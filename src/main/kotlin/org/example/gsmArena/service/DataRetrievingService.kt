@@ -7,10 +7,11 @@ import org.example.gsmArena.LOGGER
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.Data
 import org.example.gsmArena.utils.simpleGet
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class DataRetrievingService(val database: Database) {
+class DataRetrievingService(@Qualifier("mongoDB") val database: Database) {
 
     fun getAdsData(chatId: Long, bot: TelegramBot) {
         LOGGER.info("get price from sites")

@@ -5,11 +5,13 @@ import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.SiteData
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
 class SiteService {
 
+    @Qualifier("mongoDB")
     @Autowired
     lateinit var database: Database
 
@@ -51,5 +53,10 @@ class SiteService {
         return filteredItems.mapIndexed { index, it ->
             String.format("%d. site: %s %s", index + 1, it.url, it.selector)
         }.toList().joinToString("\n")
+    }
+
+    fun clear(chatId: Long, bot: TelegramBot) {
+        database.clear(chatId)
+        bot.execute(SendMessage(chatId, "All ads deleted"))
     }
 }
