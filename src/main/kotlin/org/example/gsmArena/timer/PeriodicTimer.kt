@@ -4,7 +4,10 @@ import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.configuration.Configuration
+import org.example.gsmArena.db.Database
+import org.example.gsmArena.model.TimerData
 import org.example.gsmArena.service.DataRetrievingService
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -15,7 +18,10 @@ import kotlin.time.Duration.Companion.minutes
 var DEFAULT_PERIOD: Duration = 30.minutes
 
 @Service
-class PeriodicTimer(val config: Configuration, val dataRetrievingService: DataRetrievingService) {
+class PeriodicTimer(
+    val config: Configuration,
+    val dataRetrievingService: DataRetrievingService,
+    @Qualifier("mongoDB") val database: Database) {
 
     var period: Duration = DEFAULT_PERIOD
     lateinit var bot: TelegramBot
@@ -48,18 +54,21 @@ class PeriodicTimer(val config: Configuration, val dataRetrievingService: DataRe
         thread?.interrupt()
     }
 
-    fun stop(chatId: Long?, bot: TelegramBot) {
+    fun stop(chatId: Long, bot: TelegramBot) {
+        database.stopTimer(chatId)
         stop()
         bot.execute(SendMessage(chatId, "Stop scheduler"))
         LOGGER.info("stop schedule")
     }
 
-    fun newTimer(chatId: Long?, bot: TelegramBot, text: String) {
+    fun newTimer(chatId: Long, bot: TelegramBot, text: String) {
         val parts = text.split(" ")
 
         if (parts.size == 2) {
             try {
                 val num1 = parts[1].toInt()
+
+                database.addTimer(chatId, TimerData(chatId, num1, true))
 
                 stop()
                 start(num1.minutes, bot)

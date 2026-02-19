@@ -3,9 +3,17 @@ package org.example.gsmArena.db
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
 import com.mongodb.kotlin.client.MongoCollection
+import org.bson.conversions.Bson
 import org.example.gsmArena.model.SiteData
+import org.example.gsmArena.model.TimerData
+import org.example.gsmArena.timer.DEFAULT_PERIOD
 
-class MongoDB(val mongoCollection: MongoCollection<SiteData>) : Database {
+class MongoDB(
+    val mongoCollection: MongoCollection<SiteData>,
+    val timerCollection: MongoCollection<TimerData>
+) : Database {
+
+    private val filterFunction = { chatId: Long -> Filters.eq("chatId", chatId) }
 
     override fun addSite(chatId: Long, site: SiteData) {
         val upsert = ReplaceOptions().upsert(true)
@@ -14,12 +22,39 @@ class MongoDB(val mongoCollection: MongoCollection<SiteData>) : Database {
     }
 
     override fun getSites(chatId: Long): List<SiteData> {
-        val filter = Filters.eq("chatId", chatId)
+        val filter: Bson = Filters.eq("chatId", chatId)
         return mongoCollection.find(filter).toList()
     }
 
     override fun clear(chatId: Long) {
-        val filter = Filters.eq("chatId", chatId)
+        val filter = filterFunction.invoke(chatId)
         mongoCollection.deleteMany(filter)
+    }
+
+    override fun addTimer(chatId: Long, timer: TimerData) {
+        val filter = Filters.eq("chatId", chatId)
+        val findTimers = timerCollection.find(filter).toList()
+        val findTimer = findTimers.firstOrNull()
+
+        if (findTimer == null) {
+            timerCollection.insertOne(timer)
+        } else {
+            findTimer.minutes = timer.minutes
+            timerCollection.replaceOne(filter, findTimer, ReplaceOptions().upsert(true))
+        }
+    }
+
+    override fun stopTimer(chatId: Long) {
+        val filter = Filters.eq("chatId", chatId)
+        val findTimer = timerCollection.find(filter).toList().firstOrNull()
+
+        if (findTimer == null) {
+            timerCollection.insertOne(
+                TimerData(chatId, DEFAULT_PERIOD.inWholeMinutes.toInt(), false)
+            )
+        } else {
+            findTimer.enabled = false
+            timerCollection.replaceOne(filter, findTimer, ReplaceOptions().upsert(true))
+        }
     }
 }

@@ -1,10 +1,12 @@
 package org.example.gsmArena.db
 
 import org.example.gsmArena.model.SiteData
+import org.example.gsmArena.model.TimerData
 
 class FakeDB : Database {
 
     private var sites: HashMap<Long, ArrayList<SiteData>> = HashMap()
+    private var timers: HashMap<Long, ArrayList<TimerData>> = HashMap()
 
     override fun addSite(chatId: Long, site: SiteData) {
         if (this.sites[chatId].isNullOrEmpty()) {
@@ -20,5 +22,17 @@ class FakeDB : Database {
 
     override fun clear(chatId: Long) {
         sites[chatId]?.clear()
+    }
+
+    override fun addTimer(chatId: Long, timer: TimerData) {
+        if (this.timers[chatId].isNullOrEmpty()) {
+            this.timers[chatId] = arrayListOf(timer)
+        } else {
+            this.timers[chatId]?.add(timer)
+        }
+    }
+
+    override fun stopTimer(chatId: Long) {
+        TODO("Not yet implemented")
     }
 }

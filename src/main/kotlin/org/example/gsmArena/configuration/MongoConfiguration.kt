@@ -10,6 +10,7 @@ import org.example.gsmArena.db.Database
 import org.example.gsmArena.db.FakeDB
 import org.example.gsmArena.db.MongoDB
 import org.example.gsmArena.model.SiteData
+import org.example.gsmArena.model.TimerData
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -18,8 +19,12 @@ import org.springframework.context.annotation.Configuration
 class MongoConfiguration {
 
     @Bean("mongoDB")
-    fun mongoDB(mongoCollection: MongoCollection<SiteData>): Database {
-        return MongoDB(mongoCollection)
+    fun mongoDB(
+        siteCollection: MongoCollection<SiteData>,
+        timerCollection: MongoCollection<TimerData>
+    ): Database {
+
+        return MongoDB(siteCollection, timerCollection)
     }
 
     @Bean("fakeDB")
@@ -34,7 +39,7 @@ class MongoConfiguration {
     private lateinit var databaseName: String
 
     @Bean
-    fun mongoClient(): MongoClient{
+    fun mongoClient(): MongoClient {
         val pojoCodecRegistry = CodecRegistries.fromProviders(
             PojoCodecProvider.builder()
                 .automatic(true)
@@ -57,6 +62,10 @@ class MongoConfiguration {
     }
 
     @Bean
-    fun myCollection(mongoClient: MongoClient) =
+    fun siteCollections(mongoClient: MongoClient) =
         mongoClient.getDatabase(databaseName).getCollection<SiteData>("site_data")
+
+    @Bean
+    fun timerCollections(mongoClient: MongoClient) =
+        mongoClient.getDatabase(databaseName).getCollection<TimerData>("timer_data")
 }
