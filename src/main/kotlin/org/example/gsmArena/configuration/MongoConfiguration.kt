@@ -23,8 +23,8 @@ class MongoConfiguration {
     }
 
     @Bean("fakeDB")
-    fun fakeDB(mongoCollection: MongoCollection<SiteData>): Database {
-        return FakeDB(mongoCollection)
+    fun fakeDB(): Database {
+        return FakeDB()
     }
 
     @Value("\${spring.data.mongodb.uri}")

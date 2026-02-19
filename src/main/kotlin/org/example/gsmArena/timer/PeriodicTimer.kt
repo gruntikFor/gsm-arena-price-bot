@@ -24,8 +24,12 @@ class PeriodicTimer(val config: Configuration, val dataRetrievingService: DataRe
     private var thread: Thread? = null
 
     fun start(period: Duration = DEFAULT_PERIOD, bot: TelegramBot) {
-        this.period = period
         this.bot = bot
+        this.period = period
+
+        //add all timers
+        //check condition
+        //show only when enabled
 
         if (!isRunning) {
             isRunning = true

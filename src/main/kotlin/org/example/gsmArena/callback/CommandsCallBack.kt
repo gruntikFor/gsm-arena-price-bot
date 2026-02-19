@@ -17,7 +17,7 @@ class CommandsCallBack(
     fun run(message: Message?, bot: TelegramBot) {
         if (message != null) {
             val chatId = message.chat().id()
-            val text = message.text()
+            val text = message.text().replace("\\s+".toRegex(), " ")
 
             when {
                 text == "/start" || text == "/info" -> dataRetrievingService.getAdsData(chatId, bot)
@@ -26,7 +26,7 @@ class CommandsCallBack(
                 text.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
                 text.startsWith("/add_site") -> siteService.addSite(chatId, bot, text)
                 text.startsWith("/ads") -> siteService.sites(chatId, bot)
-                else -> siteService.sites(chatId, bot)
+                else -> siteService.help(chatId, bot)
             }
         }
     }

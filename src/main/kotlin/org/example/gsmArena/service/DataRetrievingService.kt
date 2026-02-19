@@ -17,7 +17,7 @@ class DataRetrievingService(@Qualifier("mongoDB") val database: Database) {
         LOGGER.info("get price from sites")
 
         try {
-            val listData = database.getSites()
+            val listData = database.getSites(chatId)
                 .mapNotNull { simpleGet(it.url, it.selector) }
                 .toMutableList()
 

@@ -9,11 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class SiteService {
-
-    @Qualifier("mongoDB")
-    @Autowired
-    lateinit var database: Database
+class SiteService(@Qualifier("mongoDB") val database: Database) {
 
     fun addSite(chatId: Long, bot: TelegramBot, text: String) {
         val parts = text.split(" ")
@@ -22,10 +18,10 @@ class SiteService {
             try {
                 val siteData = SiteData(chatId = chatId, title = "no title", url = parts[1], selector = parts[2])
                 database.addSite(chatId, siteData)
-                database.getSites()
+                database.getSites(chatId)
 
                 println("sites size")
-                println(database.getSites().size)
+                println(database.getSites(chatId).size)
                 //try to get data for add title and validate ad
 
                 bot.execute(SendMessage(chatId, "New site added for $chatId"))
@@ -43,8 +39,24 @@ class SiteService {
     }
 
     fun sites(chatId: Long, bot: TelegramBot) {
-        val prettyMessage = prettyAdsMessage(database.getSites())
+        val prettyMessage = prettyAdsMessage(database.getSites(chatId))
             .ifEmpty { "Ads list is empty" }
+
+        bot.execute(SendMessage(chatId, prettyMessage))
+    }
+
+    fun help(chatId: Long, bot: TelegramBot) {
+        val prettyMessage = """
+            Unknown command
+            Available commands:
+            /start
+            /stop
+            /info
+            /clear
+            /timer
+            /add_site
+            /ads
+        """.trimIndent()
 
         bot.execute(SendMessage(chatId, prettyMessage))
     }
