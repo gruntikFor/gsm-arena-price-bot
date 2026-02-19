@@ -62,7 +62,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
         return filteredItems.mapIndexed { index, it ->
-            String.format("%d. site: %s %s", index + 1, it.url, it.selector)
+            String.format("%d. site: /add_site %s %s", index + 1, it.url, it.selector)
         }.toList().joinToString("\n")
     }
 
