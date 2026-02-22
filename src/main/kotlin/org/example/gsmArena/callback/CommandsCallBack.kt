@@ -8,6 +8,7 @@ import org.example.gsmArena.service.SiteService
 import org.example.gsmArena.service.UserService
 import org.example.gsmArena.timer.PeriodicTimer
 import org.springframework.stereotype.Service
+import java.util.Locale.getDefault
 
 @Service
 class CommandsCallBack(
@@ -23,14 +24,17 @@ class CommandsCallBack(
             val text = message.text().replace("\\s+".toRegex(), " ")
             LOGGER.info("\nChat id: $chatId Text: $text")
 
+            val parts = text.split(" ")
+            val command = parts[0].lowercase(getDefault())
+
             when {
-                text == "/start" || text == "/info" -> dataRetrievingService.getAdsData(chatId, bot)
-                text == "/stop" -> periodicTimer.stop(chatId, bot)
-                text == "/clear" -> siteService.clear(chatId, bot)
-                text == "/user-info" -> userService.getUser(chatId, bot)
-                text.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
-                text.startsWith("/add_site") -> siteService.addSite(chatId, bot, text)
-                text.startsWith("/ads") -> siteService.sites(chatId, bot)
+                command == "/start" || text == "/info" -> dataRetrievingService.getAdsData(chatId, bot)
+                command == "/stop" -> periodicTimer.stop(chatId, bot)
+                command == "/clear" -> siteService.clear(chatId, bot)
+                command == "/user-info" -> userService.getUser(chatId, bot)
+                command.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
+                command.startsWith("/add_site") -> siteService.addSite(chatId, bot, text)
+                command.startsWith("/ads") -> siteService.sites(chatId, bot)
                 else -> siteService.help(chatId, bot)
             }
         }

@@ -62,12 +62,19 @@ class PeriodicTimer(
             try {
                 val num1 = parts[1].toInt()
 
-                database.addTimer(chatId, TimerData(chatId, num1, true))
+                if (!validateNumber(num1)) {
+                    stop(chatId)
+                    start(bot, chatId, DEFAULT_PERIOD)
 
-                stop(chatId)
-                start(bot, chatId, num1.minutes)
+                    bot.execute(SendMessage(chatId, "Invalid value. Schedule set to 30 minutes. Valid values from 1 to 1440 minutes"))
+                } else {
+                    database.addTimer(chatId, TimerData(chatId, num1, true))
 
-                bot.execute(SendMessage(chatId, "Schedule set to $num1 minutes"))
+                    stop(chatId)
+                    start(bot, chatId, num1.minutes)
+
+                    bot.execute(SendMessage(chatId, "Schedule set to $num1 minutes"))
+                }
             } catch (_: NumberFormatException) {
                 bot.execute(SendMessage(chatId, "Please enter a number"))
             }
@@ -75,8 +82,12 @@ class PeriodicTimer(
             stop(chatId)
             start(bot, chatId, DEFAULT_PERIOD)
 
-            bot.execute(SendMessage(chatId, "Schedule set to 30 minutes"))
+            bot.execute(SendMessage(chatId, "Invalid value. Schedule set to 30 minutes"))
         }
+    }
+
+    fun validateNumber(minutes: Int): Boolean {
+        return minutes in 1..1440
     }
 
     fun runner(timer: TimerData, period: Duration) {

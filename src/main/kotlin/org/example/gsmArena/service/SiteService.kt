@@ -11,11 +11,19 @@ import org.springframework.stereotype.Service
 class SiteService(@Qualifier("mongoDB") val database: Database) {
 
     fun addSite(chatId: Long, bot: TelegramBot, text: String) {
-        val parts = text.split(" ")
+        val parts = text.split(" ", limit = 3)
 
         if (parts.size == 3) {
             try {
-                val siteData = SiteData(chatId = chatId, title = "no title", url = parts[1], selector = parts[2])
+                val replacesSelector = parts[2].replace("\\s+".toRegex(), "")
+
+                val siteData = SiteData(
+                    chatId = chatId,
+                    title = "no title",
+                    url = parts[1],
+                    selector = replacesSelector
+                )
+
                 database.addSite(chatId, siteData)
                 database.getSites(chatId)
 
