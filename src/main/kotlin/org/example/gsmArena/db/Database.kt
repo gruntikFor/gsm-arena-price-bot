@@ -9,4 +9,6 @@ interface Database {
     fun clear(chatId: Long)
     fun addTimer(chatId: Long, timer: TimerData)
     fun stopTimer(chatId: Long)
+    fun getTimers(): List<TimerData>
+    fun getTimer(chatId: Long): TimerData?
 }

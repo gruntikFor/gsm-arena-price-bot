@@ -48,13 +48,13 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
         val prettyMessage = """
             Unknown command
             Available commands:
-            /start
-            /stop
-            /info
-            /clear
-            /timer
-            /add_site
-            /ads
+            /start - start timer
+            /stop - stop notification timer
+            /info - show price info
+            /clear - clear sites 
+            /timer - set timer
+            /add_site - add site for price watching. Example: /add_site https://5element.by/products/850465-monitor-aoc-q27b3cf2 .p-price__actual
+            /ads - show price information
         """.trimIndent()
 
         bot.execute(SendMessage(chatId, prettyMessage))

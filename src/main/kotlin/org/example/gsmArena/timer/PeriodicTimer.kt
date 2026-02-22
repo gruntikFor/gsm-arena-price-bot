@@ -3,7 +3,6 @@ package org.example.gsmArena.timer
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
-import org.example.gsmArena.configuration.Configuration
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.TimerData
 import org.example.gsmArena.service.DataRetrievingService
@@ -19,44 +18,39 @@ var DEFAULT_PERIOD: Duration = 30.minutes
 
 @Service
 class PeriodicTimer(
-    val config: Configuration,
     val dataRetrievingService: DataRetrievingService,
-    @Qualifier("mongoDB") val database: Database) {
+    @Qualifier("mongoDB") val database: Database
+) {
 
-    var period: Duration = DEFAULT_PERIOD
     lateinit var bot: TelegramBot
 
-    private var isRunning = false
-    private var thread: Thread? = null
+    private var running: MutableMap<Long, Boolean> = HashMap()
+    private var threads: MutableMap<Long, Thread?> = HashMap()
 
-    fun start(period: Duration = DEFAULT_PERIOD, bot: TelegramBot) {
+    fun startAll(bot: TelegramBot, period: Duration = DEFAULT_PERIOD) {
         this.bot = bot
-        this.period = period
 
-        //add all timers
-        //check condition
-        //show only when enabled
-
-        if (!isRunning) {
-            isRunning = true
-            thread = Thread {
-                while (isRunning) {
-                    onTimerTick()
-                    Thread.sleep(period.inWholeMilliseconds)
-                }
-            }
-            thread?.start()
+        database.getTimers().forEach {
+            runner(it, period)
         }
     }
 
-    private fun stop() {
-        isRunning = false
-        thread?.interrupt()
+    fun start(bot: TelegramBot, chatId: Long, period: Duration = DEFAULT_PERIOD) {
+        this.bot = bot
+
+        database.getTimer(chatId)?.let {
+            runner(it, period)
+        }
+    }
+
+    private fun stop(chatId: Long) {
+        running[chatId] = false
+        threads[chatId]?.interrupt()
     }
 
     fun stop(chatId: Long, bot: TelegramBot) {
         database.stopTimer(chatId)
-        stop()
+        stop(chatId)
         bot.execute(SendMessage(chatId, "Stop scheduler"))
         LOGGER.info("stop schedule")
     }
@@ -70,26 +64,39 @@ class PeriodicTimer(
 
                 database.addTimer(chatId, TimerData(chatId, num1, true))
 
-                stop()
-                start(num1.minutes, bot)
+                stop(chatId)
+                start(bot, chatId, num1.minutes)
 
                 bot.execute(SendMessage(chatId, "Schedule set to $num1 minutes"))
             } catch (_: NumberFormatException) {
                 bot.execute(SendMessage(chatId, "Please enter a number"))
             }
         } else {
-            stop()
-            start(DEFAULT_PERIOD, bot)
+            stop(chatId)
+            start(bot, chatId, DEFAULT_PERIOD)
 
             bot.execute(SendMessage(chatId, "Schedule set to 30 minutes"))
         }
     }
 
-    private fun onTimerTick() {
+    fun runner(timer: TimerData, period: Duration) {
+        if (timer.enabled) {
+            running[timer.chatId] = true
+            threads[timer.chatId] = Thread {
+                while (running[timer.chatId] == true) {
+                    onTimerTick(timer.chatId)
+                    Thread.sleep(period.inWholeMilliseconds)
+                }
+            }
+            threads[timer.chatId]?.start()
+        }
+    }
+
+    private fun onTimerTick(chatId: Long) {
         val dateTimePlus3 = ZonedDateTime.now(ZoneOffset.ofHours(3))
 
         if (dateTimePlus3.hour in 9..23) {
-            dataRetrievingService.getAdsData(config.chatId, bot)
+            dataRetrievingService.getAdsData(chatId, bot)
         } else {
             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
             LOGGER.info("I'm sleeping: ${dateTimePlus3.format(formatter)}")

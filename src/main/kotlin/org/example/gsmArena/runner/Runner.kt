@@ -20,7 +20,7 @@ class Runner(
         val bot = TelegramBot(configuration.telegramToken)
 
         thread {
-            periodicTimer.start(bot = bot)
+            periodicTimer.startAll(bot = bot)
         }
 
         LOGGER.info("start service")

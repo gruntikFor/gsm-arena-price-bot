@@ -40,6 +40,7 @@ class MongoDB(
             timerCollection.insertOne(timer)
         } else {
             findTimer.minutes = timer.minutes
+            findTimer.enabled = timer.enabled
             timerCollection.replaceOne(filter, findTimer, ReplaceOptions().upsert(true))
         }
     }
@@ -56,5 +57,14 @@ class MongoDB(
             findTimer.enabled = false
             timerCollection.replaceOne(filter, findTimer, ReplaceOptions().upsert(true))
         }
+    }
+
+    override fun getTimer(chatId: Long): TimerData? {
+        val filter: Bson = Filters.eq("chatId", chatId)
+        return timerCollection.find(filter).firstOrNull()
+    }
+
+    override fun getTimers(): List<TimerData> {
+        return timerCollection.find().toList()
     }
 }

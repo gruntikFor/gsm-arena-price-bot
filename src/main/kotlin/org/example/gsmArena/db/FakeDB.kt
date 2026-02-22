@@ -35,4 +35,12 @@ class FakeDB : Database {
     override fun stopTimer(chatId: Long) {
         TODO("Not yet implemented")
     }
+
+    override fun getTimers(): List<TimerData> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getTimer(chatId: Long): TimerData? {
+        TODO("Not yet implemented")
+    }
 }
