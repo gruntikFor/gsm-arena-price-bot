@@ -2,6 +2,7 @@ package org.example.gsmArena.db
 
 import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.model.TimerData
+import org.example.gsmArena.model.UserData
 
 class FakeDB : Database {
 
@@ -41,6 +42,14 @@ class FakeDB : Database {
     }
 
     override fun getTimer(chatId: Long): TimerData? {
+        TODO("Not yet implemented")
+    }
+
+    override fun addUser(chatId: Long, user: UserData) {
+        TODO("Not yet implemented")
+    }
+
+    override fun getUser(chatId: Long): UserData? {
         TODO("Not yet implemented")
     }
 }

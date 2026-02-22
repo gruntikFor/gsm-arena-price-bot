@@ -6,11 +6,13 @@ import com.mongodb.kotlin.client.MongoCollection
 import org.bson.conversions.Bson
 import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.model.TimerData
+import org.example.gsmArena.model.UserData
 import org.example.gsmArena.timer.DEFAULT_PERIOD
 
 class MongoDB(
     val mongoCollection: MongoCollection<SiteData>,
-    val timerCollection: MongoCollection<TimerData>
+    val timerCollection: MongoCollection<TimerData>,
+    val userCollection: MongoCollection<UserData>
 ) : Database {
 
     private val filterFunction = { chatId: Long -> Filters.eq("chatId", chatId) }
@@ -66,5 +68,16 @@ class MongoDB(
 
     override fun getTimers(): List<TimerData> {
         return timerCollection.find().toList()
+    }
+
+    override fun addUser(chatId: Long, user: UserData) {
+        val upsert = ReplaceOptions().upsert(true)
+        val filter = Filters.eq("chatId", user.chatId)
+        userCollection.replaceOne(filter, user, upsert)
+    }
+
+    override fun getUser(chatId: Long): UserData? {
+        val filter: Bson = Filters.eq("chatId", chatId)
+        return userCollection.find(filter).firstOrNull()
     }
 }

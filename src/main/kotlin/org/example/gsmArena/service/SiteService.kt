@@ -19,8 +19,6 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
                 database.addSite(chatId, siteData)
                 database.getSites(chatId)
 
-                println("sites size")
-                println(database.getSites(chatId).size)
                 //try to get data for add title and validate ad
 
                 bot.execute(SendMessage(chatId, "New site added for $chatId"))
@@ -51,7 +49,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
             /start - start timer
             /stop - stop notification timer
             /info - show price info
-            /clear - clear sites 
+            /clear - clear sites
             /timer - set timer
             /add_site - add site for price watching. Example: /add_site https://5element.by/products/850465-monitor-aoc-q27b3cf2 .p-price__actual
             /ads - show price information

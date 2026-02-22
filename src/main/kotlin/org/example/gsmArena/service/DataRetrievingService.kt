@@ -11,10 +11,14 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class DataRetrievingService(@Qualifier("mongoDB") val database: Database) {
+class DataRetrievingService(
+    @Qualifier("mongoDB") val database: Database,
+    val userService: UserService
+) {
 
     fun getAdsData(chatId: Long, bot: TelegramBot) {
         LOGGER.info("get price from sites")
+        userService.addUser(chatId, bot)
 
         try {
             val listData = database.getSites(chatId)

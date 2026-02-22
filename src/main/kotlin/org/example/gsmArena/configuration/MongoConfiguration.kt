@@ -11,6 +11,7 @@ import org.example.gsmArena.db.FakeDB
 import org.example.gsmArena.db.MongoDB
 import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.model.TimerData
+import org.example.gsmArena.model.UserData
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -21,10 +22,10 @@ class MongoConfiguration {
     @Bean("mongoDB")
     fun mongoDB(
         siteCollection: MongoCollection<SiteData>,
-        timerCollection: MongoCollection<TimerData>
+        timerCollection: MongoCollection<TimerData>,
+        userCollection: MongoCollection<UserData>
     ): Database {
-
-        return MongoDB(siteCollection, timerCollection)
+        return MongoDB(siteCollection, timerCollection, userCollection)
     }
 
     @Bean("fakeDB")
@@ -68,4 +69,8 @@ class MongoConfiguration {
     @Bean
     fun timerCollections(mongoClient: MongoClient) =
         mongoClient.getDatabase(databaseName).getCollection<TimerData>("timer_data")
+
+    @Bean
+    fun userCollections(mongoClient: MongoClient) =
+        mongoClient.getDatabase(databaseName).getCollection<UserData>("user_data")
 }
