@@ -19,10 +19,13 @@ fun simplePost(url: String, pair: Pair<String, String>): Int {
     return connection.responseCode
 }
 
-fun simpleGet(urlString: String, priceSelector: String): Data? {
-    try {
-        val url = URL(urlString)
+fun isValidContentType(contentType: String): Boolean =
+    contentType.contains(Regex("text/(html|plain)|application/(json|xml)"))
 
+fun simpleGet(urlString: String, priceSelector: String): Data {
+    val url = URL(urlString)
+
+    try {
         val connection = url.openConnection() as HttpURLConnection
         connection.requestMethod = GET
 
@@ -30,6 +33,11 @@ fun simpleGet(urlString: String, priceSelector: String): Data? {
         LOGGER.info(connection.responseMessage)
 
         if (responseCode == HttpURLConnection.HTTP_OK) {
+            val contentType = connection.contentType
+
+            if (!isValidContentType(contentType))
+                return Data(url.host, urlString = urlString, adTitle = "Wrong content type ", error = true)
+
             val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
             val html = inputReader.use { it.readText() }
 
@@ -41,13 +49,13 @@ fun simpleGet(urlString: String, priceSelector: String): Data? {
             }
 
             val price = select[0].text()
-            return Data(url.host, title, price)
+            return Data(url.host, urlString, title, price)
         }
     } catch (e: Exception) {
         LOGGER.error(e.stackTraceToString())
         LOGGER.error("Cannot get data from URL $urlString")
     }
 
-    return null
+    return Data(url.host, urlString = urlString, selector = priceSelector, error = true)
 }
 

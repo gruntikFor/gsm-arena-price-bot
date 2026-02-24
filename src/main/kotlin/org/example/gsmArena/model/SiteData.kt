@@ -8,5 +8,5 @@ class SiteData(
     var title: String = "",
     var url: String = "",
     var selector: String = "",
-    var show: Boolean = false
+    var show: Boolean = true
 )

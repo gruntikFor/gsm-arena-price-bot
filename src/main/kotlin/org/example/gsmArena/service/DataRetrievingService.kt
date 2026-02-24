@@ -22,7 +22,7 @@ class DataRetrievingService(
 
         try {
             val listData = database.getSites(chatId)
-                .mapNotNull { simpleGet(it.url, it.selector) }
+                .map { simpleGet(it.url, it.selector) }
                 .toMutableList()
 
             var prettyMessage: String
@@ -39,7 +39,7 @@ class DataRetrievingService(
             val execute = bot.execute(request)
 
             if (!execute.isOk) {
-                println("telegram error message: $execute")
+                LOGGER.error("ALERT ALERT - telegram error message: ${execute.description()}")
             }
 
             LOGGER.info("Send:\n$prettyMessage")
@@ -55,7 +55,11 @@ class DataRetrievingService(
 
     fun prettyMessage(filteredItems: MutableList<Data>): String {
         return filteredItems.mapIndexed { index, it ->
-            String.format("%d. site: %s %s: %s", index + 1, it.siteTitle, it.adTitle, it.price)
+            if (it.error) {
+                String.format("%d. ❌site: %s\nselector: `${it.selector}`", index + 1, it.urlString)
+            } else {
+                String.format("%d. [%s](%s) %s: %s ", index + 1, it.host, it.urlString, it.adTitle, it.price)
+            }
         }.toList().joinToString("\n")
     }
 }

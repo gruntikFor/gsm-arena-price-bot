@@ -1,3 +1,10 @@
 package org.example.gsmArena.model
 
-class Data(val siteTitle: String, val adTitle: String, val price: String)
+class Data(
+    val host: String,
+    val urlString: String,
+    val adTitle: String = "No title",
+    val price: String = "No price",
+    val error: Boolean = false,
+    val selector: String = ""
+)

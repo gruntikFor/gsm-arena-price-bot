@@ -1,9 +1,12 @@
 package org.example.gsmArena.service
 
 import com.pengrad.telegrambot.TelegramBot
+import com.pengrad.telegrambot.model.request.ParseMode
 import com.pengrad.telegrambot.request.SendMessage
+import org.example.gsmArena.LOGGER
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.SiteData
+import org.example.gsmArena.utils.simpleGet
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
@@ -17,19 +20,25 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
             try {
                 val replacesSelector = parts[2].replace("\\s+".toRegex(), "")
 
-                val siteData = SiteData(
-                    chatId = chatId,
-                    title = "no title",
-                    url = parts[1],
-                    selector = replacesSelector
-                )
+                val url = parts[1]
+                val retrieveData = simpleGet(url, replacesSelector)
 
-                database.addSite(chatId, siteData)
-                database.getSites(chatId)
+                if (!retrieveData.error) {
+                    val siteData = SiteData(
+                        chatId = chatId,
+                        title = "no title",
+                        url = url,
+                        selector = replacesSelector,
+                        show = true
+                    )
 
-                //try to get data for add title and validate ad
+                    database.addSite(chatId, siteData)
+                    database.getSites(chatId)
 
-                bot.execute(SendMessage(chatId, "New site added for $chatId"))
+                    bot.execute(SendMessage(chatId, "New site added for $chatId"))
+                } else {
+                    bot.execute(SendMessage(chatId, "Error getting price from site. Site not added"))
+                }
             } catch (_: NumberFormatException) {
                 bot.execute(SendMessage(chatId, "Please enter a number"))
             }
@@ -47,7 +56,14 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
         val prettyMessage = prettyAdsMessage(database.getSites(chatId))
             .ifEmpty { "Ads list is empty" }
 
-        bot.execute(SendMessage(chatId, prettyMessage))
+        val request = SendMessage(chatId, prettyMessage)
+            .parseMode(ParseMode.Markdown)
+
+        val execute = bot.execute(request)
+
+        if (!execute.isOk) {
+            LOGGER.error(execute.description())
+        }
     }
 
     fun help(chatId: Long, bot: TelegramBot) {
@@ -68,7 +84,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
         return filteredItems.mapIndexed { index, it ->
-            String.format("%d. site: /add_site %s %s", index + 1, it.url, it.selector)
+            String.format("%d. site: %s `${it.selector}`", index + 1, it.url)
         }.toList().joinToString("\n")
     }
 
