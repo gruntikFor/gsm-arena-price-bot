@@ -46,7 +46,7 @@ fun simpleGet(urlString: String, priceSelector: String): Data {
             val contentType = connection.contentType
 
             if (!isValidContentType(contentType))
-                return Data(url.host, urlString = url.host, adTitle = "Wrong content type ", error = true)
+                return Data(0, url.host, urlString = url.host, adTitle = "Wrong content type ", error = true)
 
             val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
             val html = inputReader.use { it.readText() }
@@ -59,13 +59,13 @@ fun simpleGet(urlString: String, priceSelector: String): Data {
             }
 
             val price = select[0].text()
-            return Data(url.host, url.toURI().toString(), title, price)
+            return Data(0, url.host, url.toURI().toString(), title, price)
         }
     } catch (e: Exception) {
         LOGGER.error(e.stackTraceToString())
         LOGGER.error("Cannot get data from URL $urlString")
     }
 
-    return Data(url.host, urlString = urlString, selector = priceSelector, error = true)
+    return Data(0, url.host, urlString = urlString, selector = priceSelector, error = true)
 }
 

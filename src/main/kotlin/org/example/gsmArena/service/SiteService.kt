@@ -9,6 +9,7 @@ import org.example.gsmArena.utils.simpleGet
 import org.example.gsmArena.utils.validateUrl
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 @Service
 class SiteService(@Qualifier("mongoDB") val database: Database) {
@@ -28,6 +29,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
                 if (!retrieveData.error) {
                     val siteData = SiteData(
+//                        uuid = UUID.randomUUID().toString(),
                         chatId = chatId,
                         title = "no title",
                         url = retrieveData.urlString,
@@ -80,14 +82,49 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
         return filteredItems.mapIndexed { index, it ->
-            String.format("%d. " +
-                    "*site:*\n `%s` \n" +
-                    "*selector:*\n`${it.selector}`\n", index + 1, it.url)
+            String.format(
+                "%d. *site:*\n `%s` \n" +
+                        "*selector:*\n`%s`\n",
+                index + 1, it.url, it.selector
+            )
         }.toList().joinToString("\n")
     }
 
     fun clear(chatId: Long, bot: TelegramBot) {
         database.clear(chatId)
         bot.execute(SendMessage(chatId, "All ads deleted"))
+    }
+
+    fun validateDeleteId(bot: TelegramBot, chatId: Long, id: String): Boolean {
+        try {
+            val toInt = id.toInt()
+
+            if (toInt in 0..9999) return true
+        } catch (_: Exception) {
+            sendMessage(bot, chatId, "Invalid id: $id")
+        }
+        return false
+    }
+
+    fun deleteById(chatId: Long, bot: TelegramBot, text: String) {
+        val parts = text.split(" ", limit = 3)
+
+        if (parts.size == 2) {
+            try {
+                val idString = parts[1]
+
+                if (!validateDeleteId(bot, chatId, idString)) return
+
+                val sites = database.getSites(chatId)
+                if (sites.isEmpty()) return
+
+                val site = sites[(idString.toInt() - 1)]
+
+                database.deleteById(site.uuid)
+                bot.execute(SendMessage(chatId, "Ad with id $idString deleted"))
+            } catch (_: Exception) {
+                sendMessage(bot, chatId, "Invalid id")
+            }
+        }
     }
 }

@@ -14,4 +14,5 @@ interface Database {
     fun getTimer(chatId: Long): TimerData?
     fun addUser(chatId: Long, user: UserData)
     fun getUser(chatId: Long): UserData?
+    fun deleteById(id: String)
 }

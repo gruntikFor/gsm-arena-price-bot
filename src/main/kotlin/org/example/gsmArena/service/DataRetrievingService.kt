@@ -1,11 +1,11 @@
 package org.example.gsmArena.service
 
 import com.pengrad.telegrambot.TelegramBot
-import com.pengrad.telegrambot.model.request.ParseMode
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.db.Database
 import org.example.gsmArena.model.Data
+import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
@@ -23,6 +23,7 @@ class DataRetrievingService(
         try {
             val listData = database.getSites(chatId)
                 .map { simpleGet(it.url, it.selector) }
+                .onEachIndexed { index, data -> data.id = index + 1 }
                 .toMutableList()
 
             var prettyMessage: String
@@ -33,17 +34,7 @@ class DataRetrievingService(
                 prettyMessage = prettyMessage(listData)
             }
 
-            val request = SendMessage(chatId, prettyMessage)
-                .parseMode(ParseMode.Markdown)
-
-            val execute = bot.execute(request)
-
-            if (!execute.isOk) {
-                LOGGER.error("ALERT ALERT - telegram error message: ${execute.description()}")
-            }
-
-            LOGGER.info("Send:\n$prettyMessage")
-
+            sendMessage(bot, chatId, prettyMessage)
         } catch (e: Exception) {
             val text = "Sorry, I couldn't retrieve the gsm arena data."
             LOGGER.error(e.stackTraceToString())
@@ -54,11 +45,11 @@ class DataRetrievingService(
     }
 
     fun prettyMessage(filteredItems: MutableList<Data>): String {
-        return filteredItems.mapIndexed { index, it ->
+        return filteredItems.map {
             if (it.error) {
-                String.format("%d. ❌site: %s\nselector: `${it.selector}`", index + 1, it.urlString)
+                String.format("%d. ❌site: %s\nselector: `%s`", it.id, it.urlString, it.selector)
             } else {
-                String.format("%d. [%s](%s) %s: %s ", index + 1, it.host, it.urlString, it.adTitle, it.price)
+                String.format("%d. [%s](%s) %s: %s ", it.id, it.host, it.urlString, it.adTitle, it.price)
             }
         }.toList().joinToString("\n")
     }

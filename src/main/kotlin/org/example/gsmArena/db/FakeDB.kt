@@ -52,4 +52,8 @@ class FakeDB : Database {
     override fun getUser(chatId: Long): UserData? {
         TODO("Not yet implemented")
     }
+
+    override fun deleteById(id: String) {
+        TODO("Not yet implemented")
+    }
 }

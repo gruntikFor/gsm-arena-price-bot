@@ -1,6 +1,7 @@
 package org.example.gsmArena.model
 
 class Data(
+    var id: Int = 0,
     val host: String,
     val urlString: String,
     val adTitle: String = "No title",

@@ -34,6 +34,7 @@ class CommandsCallBack(
                 command == "/start" || text == "/info" -> dataRetrievingService.getAdsData(chatId, bot)
                 command == "/stop" -> periodicTimer.stop(chatId, bot)
                 command == "/clear" -> siteService.clear(chatId, bot)
+                command.startsWith("/delete") -> siteService.deleteById(chatId, bot, text)
                 command == "/user-info" -> userService.getUser(chatId, bot)
                 command.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
                 command.startsWith("/add_site") || command.startsWith("/add")

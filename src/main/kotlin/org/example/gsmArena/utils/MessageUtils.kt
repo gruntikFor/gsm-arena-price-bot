@@ -8,7 +8,6 @@ import org.example.gsmArena.LOGGER
 private const val MESSAGE_MAX_LENGTH = 1000
 private val INVALID_PREFIXES = listOf("ftp", "file")
 
-
 fun sendMessage(bot: TelegramBot, chatId: Long, message: String) {
     val request = SendMessage(chatId, message)
         .parseMode(ParseMode.Markdown)
@@ -16,8 +15,10 @@ fun sendMessage(bot: TelegramBot, chatId: Long, message: String) {
     val execute = bot.execute(request)
 
     if (!execute.isOk) {
-        LOGGER.error(execute.description())
+        LOGGER.error("ALERT telegram error -" + execute.description())
     }
+
+    LOGGER.info("ChatId: $chatId Send:\n$message")
 }
 
 fun validateMessageLength(bot: TelegramBot, chatId: Long, message: String): Boolean {

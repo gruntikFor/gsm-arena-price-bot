@@ -33,6 +33,11 @@ class MongoDB(
         mongoCollection.deleteMany(filter)
     }
 
+    override fun deleteById(id: String) {
+        val filter = Filters.eq("uuid", id)
+        mongoCollection.deleteOne(filter)
+    }
+
     override fun addTimer(chatId: Long, timer: TimerData) {
         val filter = Filters.eq("chatId", chatId)
         val findTimers = timerCollection.find(filter).toList()
