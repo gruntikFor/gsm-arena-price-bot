@@ -8,6 +8,7 @@ import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.model.TimerData
 import org.example.gsmArena.model.UserData
 import org.example.gsmArena.timer.DEFAULT_PERIOD
+import java.util.UUID
 
 class MongoDB(
     val mongoCollection: MongoCollection<SiteData>,
@@ -33,7 +34,7 @@ class MongoDB(
         mongoCollection.deleteMany(filter)
     }
 
-    override fun deleteById(id: String) {
+    override fun deleteById(id: UUID) {
         val filter = Filters.eq("uuid", id)
         mongoCollection.deleteOne(filter)
     }

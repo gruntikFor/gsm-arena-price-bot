@@ -4,6 +4,7 @@ import com.mongodb.ConnectionString
 import com.mongodb.MongoClientSettings
 import com.mongodb.kotlin.client.MongoClient
 import com.mongodb.kotlin.client.MongoCollection
+import org.bson.UuidRepresentation
 import org.bson.codecs.configuration.CodecRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
 import org.example.gsmArena.db.Database
@@ -55,6 +56,7 @@ class MongoConfiguration {
         val connectionString = ConnectionString(mongoUrl)
 
         val settings = MongoClientSettings.builder()
+            .uuidRepresentation(UuidRepresentation.STANDARD)
             .applyConnectionString(connectionString)
             .codecRegistry(codecRegistry)
             .build()

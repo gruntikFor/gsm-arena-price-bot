@@ -9,7 +9,6 @@ import org.example.gsmArena.utils.simpleGet
 import org.example.gsmArena.utils.validateUrl
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 @Service
 class SiteService(@Qualifier("mongoDB") val database: Database) {
@@ -29,7 +28,6 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
                 if (!retrieveData.error) {
                     val siteData = SiteData(
-//                        uuid = UUID.randomUUID().toString(),
                         chatId = chatId,
                         title = "no title",
                         url = retrieveData.urlString,
