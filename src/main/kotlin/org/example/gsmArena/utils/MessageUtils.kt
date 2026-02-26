@@ -1,0 +1,38 @@
+package org.example.gsmArena.utils
+
+import com.pengrad.telegrambot.TelegramBot
+import com.pengrad.telegrambot.model.request.ParseMode
+import com.pengrad.telegrambot.request.SendMessage
+import org.example.gsmArena.LOGGER
+
+private const val MESSAGE_MAX_LENGTH = 1000
+private val INVALID_PREFIXES = listOf("ftp", "file")
+
+
+fun sendMessage(bot: TelegramBot, chatId: Long, message: String) {
+    val request = SendMessage(chatId, message)
+        .parseMode(ParseMode.Markdown)
+
+    val execute = bot.execute(request)
+
+    if (!execute.isOk) {
+        LOGGER.error(execute.description())
+    }
+}
+
+fun validateMessageLength(bot: TelegramBot, chatId: Long, message: String): Boolean {
+    if (message.length > MESSAGE_MAX_LENGTH) {
+        sendMessage(bot, chatId, "Max message length is $MESSAGE_MAX_LENGTH")
+        return false;
+    }
+    return true
+}
+
+fun validateUrl(bot: TelegramBot, chatId: Long, url: String): Boolean {
+    INVALID_PREFIXES.firstOrNull { url.startsWith(it) }?.let {
+        sendMessage(bot, chatId, "Invalid URL")
+        return false
+    }
+
+    return true
+}

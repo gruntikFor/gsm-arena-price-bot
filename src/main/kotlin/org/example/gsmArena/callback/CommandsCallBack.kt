@@ -7,6 +7,7 @@ import org.example.gsmArena.service.DataRetrievingService
 import org.example.gsmArena.service.SiteService
 import org.example.gsmArena.service.UserService
 import org.example.gsmArena.timer.PeriodicTimer
+import org.example.gsmArena.utils.validateMessageLength
 import org.springframework.stereotype.Service
 import java.util.Locale.getDefault
 
@@ -24,6 +25,8 @@ class CommandsCallBack(
             val text = message.text().replace("\\s+".toRegex(), " ")
             LOGGER.info("\nChat id: $chatId Text: $text")
 
+            if (!validateMessageLength(bot, chatId, text)) return
+
             val parts = text.split(" ")
             val command = parts[0].lowercase(getDefault())
 
@@ -33,7 +36,9 @@ class CommandsCallBack(
                 command == "/clear" -> siteService.clear(chatId, bot)
                 command == "/user-info" -> userService.getUser(chatId, bot)
                 command.startsWith("/timer") -> periodicTimer.newTimer(chatId, bot, text)
-                command.startsWith("/add_site") -> siteService.addSite(chatId, bot, text)
+                command.startsWith("/add_site") || command.startsWith("/add")
+                    -> siteService.addSite(chatId, bot, text)
+
                 command.startsWith("/ads") -> siteService.sites(chatId, bot)
                 else -> siteService.help(chatId, bot)
             }
