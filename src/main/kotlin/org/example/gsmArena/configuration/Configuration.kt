@@ -1,5 +1,6 @@
 package org.example.gsmArena.configuration
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.FileInputStream
 import java.util.*
@@ -8,6 +9,9 @@ import java.util.*
 class Configuration {
 
     var telegramToken: String = "no_token"
+
+    @Value("\${test-mode}")
+    var testMode: Boolean = false
 
     constructor() {
         val properties = Properties()

@@ -38,7 +38,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
                     database.addSite(chatId, siteData)
                     database.getSites(chatId)
 
-                    bot.execute(SendMessage(chatId, "New site added for $chatId"))
+                    bot.execute(SendMessage(chatId, "New site added for notification"))
                 } else {
                     bot.execute(SendMessage(chatId, "Error getting price from site. Site not added"))
                 }
@@ -78,13 +78,22 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
         bot.execute(SendMessage(chatId, prettyMessage))
     }
 
+    //todo add replacer for X
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
         return filteredItems.mapIndexed { index, it ->
-            String.format(
-                "%d. *site:*\n `%s` \n" +
-                        "*selector:*\n`%s`\n",
-                index + 1, it.url, it.selector
-            )
+            if (!it.show) {
+                String.format(
+                    "%d. ❌*site:*\n `%s` \n" +
+                            "*selector:*\n`%s`\n",
+                    index + 1, it.url, it.selector
+                )
+            } else {
+                String.format(
+                    "%d. *site:*\n `%s` \n" +
+                            "*selector:*\n`%s`\n",
+                    index + 1, it.url, it.selector
+                )
+            }
         }.toList().joinToString("\n")
     }
 

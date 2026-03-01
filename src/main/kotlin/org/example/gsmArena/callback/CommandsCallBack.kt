@@ -25,7 +25,10 @@ class CommandsCallBack(
             val text = message.text().replace("\\s+".toRegex(), " ")
             LOGGER.info("\nChat id: $chatId Text: $text")
 
+            //todo move to one method
             if (!validateMessageLength(bot, chatId, text)) return
+            if (userService.isUserBanned(chatId, bot)) return
+            if (userService.skipNoAdminTestMode(chatId, bot)) return
 
             val parts = text.split(" ")
             val command = parts[0].lowercase(getDefault())

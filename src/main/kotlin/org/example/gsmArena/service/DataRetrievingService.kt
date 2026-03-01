@@ -22,21 +22,25 @@ class DataRetrievingService(
 
         try {
             val listData = database.getSites(chatId)
-                .map { simpleGet(it.url, it.selector) }
+                .filter { it.show }
+                .map { simpleGet(it.url, it.selector, it.uuid) }
                 .onEachIndexed { index, data -> data.id = index + 1 }
                 .toMutableList()
 
-            var prettyMessage: String
+            listData
+                .filter { it.error }
+                .forEach { database.hideErrorSite(uuid = it.uuid) }
 
-            if (listData.isEmpty()) {
-                prettyMessage = "Nothing to send. Empty sites list or getting error while retrieving ads prices"
-            } else {
-                prettyMessage = prettyMessage(listData)
-            }
+            val prettyMessage: String =
+                if (listData.isEmpty()) {
+                    "Nothing to send. Empty sites list or getting error while retrieving ads prices"
+                } else {
+                    prettyMessage(listData)
+                }
 
             sendMessage(bot, chatId, prettyMessage)
         } catch (e: Exception) {
-            val text = "Sorry, I couldn't retrieve the gsm arena data."
+            val text = "Sorry, I couldn't retrieve the ads data."
             LOGGER.error(e.stackTraceToString())
             LOGGER.error(text)
             val response = SendMessage(chatId, text)
@@ -47,7 +51,12 @@ class DataRetrievingService(
     fun prettyMessage(filteredItems: MutableList<Data>): String {
         return filteredItems.map {
             if (it.error) {
-                String.format("%d. ❌site: %s\nselector: `%s`", it.id, it.urlString, it.selector)
+                String.format(
+                    "%d. ❌error getting data from site:\n %s\nselector: `%s`",
+                    it.id,
+                    it.urlString,
+                    it.selector
+                )
             } else {
                 String.format("%d. [%s](%s) %s: %s ", it.id, it.host, it.urlString, it.adTitle, it.price)
             }

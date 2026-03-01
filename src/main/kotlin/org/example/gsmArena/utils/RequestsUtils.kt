@@ -7,6 +7,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 private const val POST = "POST"
 private const val GET = "GET"
@@ -32,7 +33,7 @@ fun addAbsentProtocol(urlString: String): URL {
     return URL("https://$urlWithoutLeadingSlashes")
 }
 
-fun simpleGet(urlString: String, priceSelector: String): Data {
+fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.randomUUID()): Data {
     val url = addAbsentProtocol(urlString)
 
     try {
@@ -46,7 +47,14 @@ fun simpleGet(urlString: String, priceSelector: String): Data {
             val contentType = connection.contentType
 
             if (!isValidContentType(contentType))
-                return Data(0, url.host, urlString = url.host, adTitle = "Wrong content type ", error = true)
+                return Data(
+                    0,
+                    url.host,
+                    urlString = url.host,
+                    adTitle = "Wrong content type ",
+                    error = true,
+                    uuid = uuid
+                )
 
             val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
             val html = inputReader.use { it.readText() }
@@ -59,13 +67,13 @@ fun simpleGet(urlString: String, priceSelector: String): Data {
             }
 
             val price = select[0].text()
-            return Data(0, url.host, url.toURI().toString(), title, price)
+            return Data(0, url.host, url.toURI().toString(), title, price, uuid = uuid)
         }
     } catch (e: Exception) {
         LOGGER.error(e.stackTraceToString())
         LOGGER.error("Cannot get data from URL $urlString")
     }
 
-    return Data(0, url.host, urlString = urlString, selector = priceSelector, error = true)
+    return Data(0, url.host, urlString = urlString, selector = priceSelector, error = true, uuid = uuid)
 }
 

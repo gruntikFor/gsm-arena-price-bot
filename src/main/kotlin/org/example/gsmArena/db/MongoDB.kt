@@ -2,19 +2,24 @@ package org.example.gsmArena.db
 
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.ReplaceOptions
+import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.MongoCollection
 import org.bson.conversions.Bson
+import org.example.gsmArena.configuration.Configuration
 import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.model.TimerData
 import org.example.gsmArena.model.UserData
 import org.example.gsmArena.timer.DEFAULT_PERIOD
-import java.util.UUID
+import java.util.*
 
 class MongoDB(
+    val configuration: Configuration,
     val mongoCollection: MongoCollection<SiteData>,
     val timerCollection: MongoCollection<TimerData>,
     val userCollection: MongoCollection<UserData>
 ) : Database {
+
+    //todo add constants for fieldName
 
     private val filterFunction = { chatId: Long -> Filters.eq("chatId", chatId) }
 
@@ -77,13 +82,40 @@ class MongoDB(
     }
 
     override fun addUser(chatId: Long, user: UserData) {
-        val upsert = ReplaceOptions().upsert(true)
         val filter = Filters.eq("chatId", user.chatId)
-        userCollection.replaceOne(filter, user, upsert)
+
+        if (userCollection.find(filter).toList().firstOrNull() == null) {
+            userCollection.insertOne(user)
+        }
     }
 
     override fun getUser(chatId: Long): UserData? {
         val filter: Bson = Filters.eq("chatId", chatId)
         return userCollection.find(filter).firstOrNull()
+    }
+
+    override fun isUserBanned(chatId: Long): Boolean {
+        val filter: Bson = Filters.eq("chatId", chatId)
+        return userCollection.find(filter).firstOrNull()?.banned ?: false
+    }
+
+    override fun isTestMode(chatId: Long): Boolean {
+        val chatFilter: Bson = Filters.eq("chatId", chatId)
+        val adminFilter: Bson = Filters.eq("admin", true)
+        val andFilter: Bson = Filters.and(chatFilter, adminFilter)
+
+        val adminUser = userCollection.find(andFilter).firstOrNull()
+
+        return adminUser != null && configuration.testMode
+    }
+
+    override fun hideErrorSite(uuid: UUID) {
+        val filter: Bson = Filters.eq("uuid", uuid)
+        val find = mongoCollection.find(filter).firstOrNull()
+
+        if (find != null) {
+            val update = Updates.set(SiteData::show.name, false)
+            mongoCollection.updateOne(filter, update)
+        }
     }
 }

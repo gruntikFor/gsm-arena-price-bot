@@ -22,11 +22,12 @@ class MongoConfiguration {
 
     @Bean("mongoDB")
     fun mongoDB(
+        configuration: org.example.gsmArena.configuration.Configuration,
         siteCollection: MongoCollection<SiteData>,
         timerCollection: MongoCollection<TimerData>,
         userCollection: MongoCollection<UserData>
     ): Database {
-        return MongoDB(siteCollection, timerCollection, userCollection)
+        return MongoDB(configuration, siteCollection, timerCollection, userCollection)
     }
 
     @Bean("fakeDB")
