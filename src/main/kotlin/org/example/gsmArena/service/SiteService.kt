@@ -77,22 +77,15 @@ class SiteService(val siteRepository: SiteRepository) {
         bot.execute(SendMessage(chatId, prettyMessage))
     }
 
-    //todo add replacer for X
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
         return filteredItems.mapIndexed { index, it ->
-            if (!it.show) {
-                String.format(
-                    "%d. ❌*site:*\n `%s` \n" +
-                            "*selector:*\n`%s`\n",
-                    index + 1, it.url, it.selector
-                )
-            } else {
-                String.format(
-                    "%d. *site:*\n `%s` \n" +
-                            "*selector:*\n`%s`\n",
-                    index + 1, it.url, it.selector
-                )
-            }
+            val prefix = if (!it.show) "❌" else ""
+
+            String.format(
+                "%d. ${prefix}*site:*\n `%s` \n" +
+                        "*selector:*\n`%s`\n",
+                index + 1, it.url, it.selector
+            )
         }.toList().joinToString("\n")
     }
 

@@ -7,7 +7,7 @@ import org.example.gsmArena.service.DataRetrievingService
 import org.example.gsmArena.service.SiteService
 import org.example.gsmArena.service.UserService
 import org.example.gsmArena.timer.PeriodicTimer
-import org.example.gsmArena.utils.validateMessageLength
+import org.example.gsmArena.utils.skipMessage
 import org.springframework.stereotype.Service
 import java.util.Locale.getDefault
 
@@ -25,10 +25,7 @@ class CommandsCallBack(
             val text = message.text().replace("\\s+".toRegex(), " ")
             LOGGER.info("\nChat id: $chatId Text: $text")
 
-            //todo move to one method
-            if (!validateMessageLength(bot, chatId, text)) return
-            if (userService.isUserBanned(chatId, bot)) return
-            if (userService.skipNoAdminTestMode(chatId, bot)) return
+            if (skipMessage(userService, bot, chatId, text)) return
 
             val parts = text.split(" ")
             val command = parts[0].lowercase(getDefault())

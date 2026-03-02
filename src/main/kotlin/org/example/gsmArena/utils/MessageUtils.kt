@@ -4,6 +4,7 @@ import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.model.request.ParseMode
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
+import org.example.gsmArena.service.UserService
 
 private const val MESSAGE_MAX_LENGTH = 1000
 private val INVALID_PREFIXES = listOf("ftp", "file")
@@ -24,7 +25,7 @@ fun sendMessage(bot: TelegramBot, chatId: Long, message: String) {
 fun validateMessageLength(bot: TelegramBot, chatId: Long, message: String): Boolean {
     if (message.length > MESSAGE_MAX_LENGTH) {
         sendMessage(bot, chatId, "Max message length is $MESSAGE_MAX_LENGTH")
-        return false;
+        return false
     }
     return true
 }
@@ -36,4 +37,10 @@ fun validateUrl(bot: TelegramBot, chatId: Long, url: String): Boolean {
     }
 
     return true
+}
+
+fun skipMessage(userService: UserService, bot: TelegramBot, chatId: Long, text: String): Boolean {
+    return !validateMessageLength(bot, chatId, text) ||
+            userService.isUserBanned(chatId, bot) ||
+            userService.skipNoAdminTestMode(chatId, bot)
 }
