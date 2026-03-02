@@ -57,7 +57,7 @@ class DataRetrievingService(
                     it.selector
                 )
             } else {
-                String.format("%d. [%s](%s) %s: %s ", it.id, it.host, it.urlString, it.adTitle, it.price)
+                String.format("%d. [%s](%s) %s: %s ", it.id, it.host, it.urlString, it.adTitle, it.price.take(200))
             }
         }.toList().joinToString("\n")
     }
