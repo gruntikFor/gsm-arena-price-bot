@@ -35,12 +35,14 @@ class UserRepository(
     }
 
     override fun isTestMode(chatId: Long): Boolean {
+        if (!configuration.testMode) return true
+
         val chatFilter = chatIdFilterFunction.invoke(chatId)
         val adminFilter = Filters.eq(UserData::admin.name, true)
         val andFilter = Filters.and(chatFilter, adminFilter)
 
         val adminUser = userCollection.find(andFilter).firstOrNull()
 
-        return adminUser != null && configuration.testMode
+        return adminUser != null
     }
 }

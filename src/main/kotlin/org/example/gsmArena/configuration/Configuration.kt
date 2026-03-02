@@ -10,7 +10,7 @@ class Configuration {
 
     var telegramToken: String = "no_token"
 
-    @Value("\${test-mode}")
+    @Value("\${test-mode:false}")
     var testMode: Boolean = false
 
     constructor() {
