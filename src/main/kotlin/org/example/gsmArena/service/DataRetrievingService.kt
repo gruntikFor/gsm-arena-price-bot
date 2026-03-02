@@ -3,16 +3,15 @@ package org.example.gsmArena.service
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
-import org.example.gsmArena.db.Database
+import org.example.gsmArena.db.repository.SiteRepository
 import org.example.gsmArena.model.Data
 import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
-import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
 class DataRetrievingService(
-    @Qualifier("mongoDB") val database: Database,
+    val siteRepository: SiteRepository,
     val userService: UserService
 ) {
 
@@ -21,7 +20,7 @@ class DataRetrievingService(
         userService.addUser(chatId, bot)
 
         try {
-            val listData = database.getSites(chatId)
+            val listData = siteRepository.getSites(chatId)
                 .filter { it.show }
                 .map { simpleGet(it.url, it.selector, it.uuid) }
                 .onEachIndexed { index, data -> data.id = index + 1 }
@@ -29,7 +28,7 @@ class DataRetrievingService(
 
             listData
                 .filter { it.error }
-                .forEach { database.hideErrorSite(uuid = it.uuid) }
+                .forEach { siteRepository.hideErrorSite(uuid = it.uuid) }
 
             val prettyMessage: String =
                 if (listData.isEmpty()) {

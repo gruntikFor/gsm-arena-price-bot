@@ -2,16 +2,15 @@ package org.example.gsmArena.service
 
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
-import org.example.gsmArena.db.Database
+import org.example.gsmArena.db.repository.SiteRepository
 import org.example.gsmArena.model.SiteData
 import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
 import org.example.gsmArena.utils.validateUrl
-import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class SiteService(@Qualifier("mongoDB") val database: Database) {
+class SiteService(val siteRepository: SiteRepository) {
 
     fun addSite(chatId: Long, bot: TelegramBot, text: String) {
         val parts = text.split(" ", limit = 3)
@@ -35,8 +34,8 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
                         show = true
                     )
 
-                    database.addSite(chatId, siteData)
-                    database.getSites(chatId)
+                    siteRepository.addSite(chatId, siteData)
+                    siteRepository.getSites(chatId)
 
                     bot.execute(SendMessage(chatId, "New site added for notification"))
                 } else {
@@ -56,7 +55,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
     }
 
     fun sites(chatId: Long, bot: TelegramBot) {
-        val prettyMessage = prettyAdsMessage(database.getSites(chatId))
+        val prettyMessage = prettyAdsMessage(siteRepository.getSites(chatId))
             .ifEmpty { "Ads list is empty" }
 
         sendMessage(bot, chatId, prettyMessage)
@@ -98,7 +97,7 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
     }
 
     fun clear(chatId: Long, bot: TelegramBot) {
-        database.clear(chatId)
+        siteRepository.clear(chatId)
         bot.execute(SendMessage(chatId, "All ads deleted"))
     }
 
@@ -122,12 +121,12 @@ class SiteService(@Qualifier("mongoDB") val database: Database) {
 
                 if (!validateDeleteId(bot, chatId, idString)) return
 
-                val sites = database.getSites(chatId)
+                val sites = siteRepository.getSites(chatId)
                 if (sites.isEmpty()) return
 
                 val site = sites[(idString.toInt() - 1)]
 
-                database.deleteById(site.uuid)
+                siteRepository.deleteById(site.uuid)
                 bot.execute(SendMessage(chatId, "Ad with id $idString deleted"))
             } catch (_: Exception) {
                 sendMessage(bot, chatId, "Invalid id")

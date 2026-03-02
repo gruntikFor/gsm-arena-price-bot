@@ -3,10 +3,9 @@ package org.example.gsmArena.timer
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
-import org.example.gsmArena.db.Database
+import org.example.gsmArena.db.repository.TimerRepository
 import org.example.gsmArena.model.TimerData
 import org.example.gsmArena.service.DataRetrievingService
-import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -19,7 +18,7 @@ var DEFAULT_PERIOD: Duration = 30.minutes
 @Service
 class PeriodicTimer(
     val dataRetrievingService: DataRetrievingService,
-    @Qualifier("mongoDB") val database: Database
+    val timerRepository: TimerRepository
 ) {
 
     lateinit var bot: TelegramBot
@@ -30,7 +29,7 @@ class PeriodicTimer(
     fun startAll(bot: TelegramBot, period: Duration = DEFAULT_PERIOD) {
         this.bot = bot
 
-        database.getTimers().forEach {
+        timerRepository.getTimers().forEach {
             runner(it, period)
         }
     }
@@ -38,7 +37,7 @@ class PeriodicTimer(
     fun start(bot: TelegramBot, chatId: Long, period: Duration = DEFAULT_PERIOD) {
         this.bot = bot
 
-        database.getTimer(chatId)?.let {
+        timerRepository.getTimer(chatId)?.let {
             runner(it, period)
         }
     }
@@ -49,7 +48,7 @@ class PeriodicTimer(
     }
 
     fun stop(chatId: Long, bot: TelegramBot) {
-        database.stopTimer(chatId)
+        timerRepository.stopTimer(chatId)
         stop(chatId)
         bot.execute(SendMessage(chatId, "Stop scheduler"))
         LOGGER.info("stop schedule")
@@ -66,9 +65,14 @@ class PeriodicTimer(
                     stop(chatId)
                     start(bot, chatId, DEFAULT_PERIOD)
 
-                    bot.execute(SendMessage(chatId, "Invalid value. Schedule set to 30 minutes. Valid values from 1 to 1440 minutes"))
+                    bot.execute(
+                        SendMessage(
+                            chatId,
+                            "Invalid value. Schedule set to 30 minutes. Valid values from 1 to 1440 minutes"
+                        )
+                    )
                 } else {
-                    database.addTimer(chatId, TimerData(chatId, num1, true))
+                    timerRepository.addTimer(chatId, TimerData(chatId, num1, true))
 
                     stop(chatId)
                     start(bot, chatId, num1.minutes)
