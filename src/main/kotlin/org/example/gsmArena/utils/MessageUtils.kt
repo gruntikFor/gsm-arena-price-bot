@@ -6,6 +6,8 @@ import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.service.UserService
 
+const val PRICE_MAX_LENGTH = 10
+
 private const val MESSAGE_MAX_LENGTH = 1000
 private val INVALID_PREFIXES = listOf("ftp", "file")
 
@@ -41,6 +43,6 @@ fun validateUrl(bot: TelegramBot, chatId: Long, url: String): Boolean {
 
 fun skipMessage(userService: UserService, bot: TelegramBot, chatId: Long, text: String): Boolean {
     return !validateMessageLength(bot, chatId, text) ||
-            userService.isUserBanned(chatId, bot) ||
-            userService.skipNoAdminTestMode(chatId, bot)
+            userService.isUserBanned(chatId) ||
+            userService.skipNoAdminTestMode(chatId)
 }

@@ -5,9 +5,11 @@ import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.db.repository.SiteRepository
 import org.example.gsmArena.model.Data
+import org.example.gsmArena.utils.PRICE_MAX_LENGTH
 import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
 import org.springframework.stereotype.Service
+import java.util.Locale
 
 @Service
 class DataRetrievingService(
@@ -17,7 +19,7 @@ class DataRetrievingService(
 
     fun getAdsData(chatId: Long, bot: TelegramBot) {
         LOGGER.info("get price from sites")
-        userService.addUser(chatId, bot)
+        userService.addUser(chatId)
 
         try {
             val listData = siteRepository.getSites(chatId)
@@ -51,13 +53,18 @@ class DataRetrievingService(
         return filteredItems.map {
             if (it.error) {
                 String.format(
+                    Locale.ENGLISH,
                     "%d. ❌error getting data from site:\n %s\nselector: `%s`",
                     it.id,
                     it.urlString,
                     it.selector
                 )
             } else {
-                String.format("%d. [%s](%s) %s: %s ", it.id, it.host, it.urlString, it.adTitle, it.price.take(200))
+                String.format(
+                    Locale.ENGLISH,
+                    "%d. [%s](%s) %s: %s ",
+                    it.id, it.host, it.urlString, it.adTitle, it.price.take(PRICE_MAX_LENGTH)
+                )
             }
         }.toList().joinToString("\n")
     }

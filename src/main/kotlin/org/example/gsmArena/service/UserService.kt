@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 @Service
 class UserService(val userRepository: UserRepository) {
 
-    fun addUser(chatId: Long, bot: TelegramBot) {
+    fun addUser(chatId: Long) {
         userRepository.addUser(chatId, UserData(chatId, false))
     }
 
@@ -24,7 +24,7 @@ class UserService(val userRepository: UserRepository) {
         }
     }
 
-    fun isUserBanned(chatId: Long, bot: TelegramBot): Boolean {
+    fun isUserBanned(chatId: Long): Boolean {
         val banned = userRepository.isUserBanned(chatId)
 
         if (banned) {
@@ -34,11 +34,14 @@ class UserService(val userRepository: UserRepository) {
         return banned
     }
 
-    fun skipNoAdminTestMode(chatId: Long, bot: TelegramBot): Boolean {
+    fun skipNoAdminTestMode(chatId: Long): Boolean {
         val skipMessage = !userRepository.isTestMode(chatId)
 
         if (skipMessage) {
-            LOGGER.warn("You in a test mode. You are note admin or test mode is disabled. Send message only and env test-mode=true for admin with id: $chatId")
+            LOGGER.warn(
+                "You in a test mode. You are not an admin or test mode is disabled. " +
+                        "Send message only and env test-mode=true for admin with id: $chatId"
+            )
         }
 
         return skipMessage

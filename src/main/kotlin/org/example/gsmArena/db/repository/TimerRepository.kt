@@ -50,5 +50,4 @@ class TimerRepository(val timerCollection: MongoCollection<TimerData>) : Timer {
     override fun getTimers(): List<TimerData> {
         return timerCollection.find().toList()
     }
-
 }

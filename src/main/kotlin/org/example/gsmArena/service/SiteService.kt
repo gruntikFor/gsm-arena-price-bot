@@ -78,13 +78,13 @@ class SiteService(val siteRepository: SiteRepository) {
     }
 
     fun prettyAdsMessage(filteredItems: Collection<SiteData>): String {
-        return filteredItems.mapIndexed { index, it ->
-            val prefix = if (!it.show) "❌" else ""
+        return filteredItems.mapIndexed { index, item ->
+            val prefix = if (!item.show) "❌" else ""
 
             String.format(
                 "%d. ${prefix}*site:*\n `%s` \n" +
                         "*selector:*\n`%s`\n",
-                index + 1, it.url, it.selector
+                index + 1, item.url, item.selector
             )
         }.toList().joinToString("\n")
     }

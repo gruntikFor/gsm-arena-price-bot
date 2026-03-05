@@ -10,5 +10,5 @@ class Data(
     val price: String = "No price",
     val error: Boolean = false,
     val selector: String = "",
-    val uuid: UUID = UUID.randomUUID(),
+    val uuid: UUID = UUID.randomUUID()
 )

@@ -14,6 +14,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 var DEFAULT_PERIOD: Duration = 30.minutes
+var DEFAULT_TIMEZONE_HOUR = 3
 
 @Service
 class PeriodicTimer(
@@ -108,7 +109,7 @@ class PeriodicTimer(
     }
 
     private fun onTimerTick(chatId: Long) {
-        val dateTimePlus3 = ZonedDateTime.now(ZoneOffset.ofHours(3))
+        val dateTimePlus3 = ZonedDateTime.now(ZoneOffset.ofHours(DEFAULT_TIMEZONE_HOUR))
 
         if (dateTimePlus3.hour in 9..23) {
             dataRetrievingService.getAdsData(chatId, bot)
