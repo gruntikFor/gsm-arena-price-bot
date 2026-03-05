@@ -1,13 +1,15 @@
 package org.example.gsmArena.utils
 
+import com.nfeld.jsonpathkt.JsonPath
+import com.nfeld.jsonpathkt.kotlinx.resolveOrNull
+import kotlinx.serialization.json.Json
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.model.Data
 import org.jsoup.Jsoup
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.UUID
+import java.util.*
+
 
 private const val POST = "POST"
 private const val GET = "GET"
@@ -37,16 +39,16 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
     val url = addAbsentProtocol(urlString)
 
     try {
-        val connection = url.openConnection() as HttpURLConnection
-        connection.requestMethod = GET
+        val response = Jsoup.connect(url.toString())
+            .userAgent("Mozilla/5.0")
+            .timeout(10000)
+            .ignoreContentType(true)
+            .execute()
 
-        val responseCode = connection.responseCode
-        LOGGER.info(connection.responseMessage)
+        if (response.statusCode() == HttpURLConnection.HTTP_OK) {
+            val contentType = response.contentType()
 
-        if (responseCode == HttpURLConnection.HTTP_OK) {
-            val contentType = connection.contentType
-
-            if (!isValidContentType(contentType))
+            if (contentType != null && !isValidContentType(contentType))
                 return Data(
                     0,
                     url.host,
@@ -56,10 +58,30 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
                     uuid = uuid
                 )
 
-            val inputReader = BufferedReader(InputStreamReader(connection.inputStream))
-            val html = inputReader.use { it.readText() }
+            if (contentType != null && contentType.contains("application/json")) {
+                val json = Json.parseToJsonElement(response.body())
 
-            val parse = Jsoup.parse(html)
+                val formatterPriceSelector = "$.$priceSelector"
+                val path = JsonPath.compile(formatterPriceSelector)
+
+                val resolveOrNull = json.resolveOrNull(path)
+                LOGGER.info("json data: $resolveOrNull")
+
+                if (resolveOrNull == null) {
+                    throw RuntimeException("Cannot parse json")
+                }
+
+                return Data(
+                    0,
+                    url.host,
+                    url.toURI().toString(),
+                    "json no title",
+                    resolveOrNull.toString().replace("\"", ""),
+                    uuid = uuid
+                )
+            }
+
+            val parse = response.parse()
             val title = parse.title()
 
             val select = parse.select(priceSelector).ifEmpty {
