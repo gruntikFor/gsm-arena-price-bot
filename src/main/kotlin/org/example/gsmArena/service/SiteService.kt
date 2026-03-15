@@ -10,7 +10,10 @@ import org.example.gsmArena.utils.validateUrl
 import org.springframework.stereotype.Service
 
 @Service
-class SiteService(val siteRepository: SiteRepository) {
+class SiteService(
+    val siteRepository: SiteRepository,
+    val redisDataService: RedisDataService
+) {
 
     fun addSite(chatId: Long, bot: TelegramBot, text: String) {
         val parts = text.split(" ", limit = 3)
@@ -23,7 +26,7 @@ class SiteService(val siteRepository: SiteRepository) {
 
                 if (!validateUrl(bot, chatId, url)) return
 
-                val retrieveData = simpleGet(url, replacesSelector)
+                val retrieveData = simpleGet(redisDataService, url, replacesSelector)
 
                 if (!retrieveData.error) {
                     val siteData = SiteData(

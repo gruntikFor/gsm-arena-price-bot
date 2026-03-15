@@ -1,5 +1,7 @@
 package org.example.gsmArena.service
 
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
@@ -8,13 +10,19 @@ import org.example.gsmArena.model.Data
 import org.example.gsmArena.utils.PRICE_MAX_LENGTH
 import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
+import org.redisson.Redisson
+import org.redisson.api.RedissonClient
+import org.redisson.codec.JsonJacksonCodec
+import org.redisson.config.Config
+import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Service
 import java.util.Locale
 
 @Service
 class DataRetrievingService(
     val siteRepository: SiteRepository,
-    val userService: UserService
+    val userService: UserService,
+    private val redisDataService: RedisDataService
 ) {
 
     fun getAdsData(chatId: Long, bot: TelegramBot) {
@@ -24,7 +32,7 @@ class DataRetrievingService(
         try {
             val listData = siteRepository.getSites(chatId)
                 .filter { it.show }
-                .map { simpleGet(it.url, it.selector, it.uuid) }
+                .map { simpleGet(redisDataService, it.url, it.selector, it.uuid) }
                 .onEachIndexed { index, data -> data.id = index + 1 }
                 .toMutableList()
 

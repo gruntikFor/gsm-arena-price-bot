@@ -5,6 +5,7 @@ import com.nfeld.jsonpathkt.kotlinx.resolveOrNull
 import kotlinx.serialization.json.Json
 import org.example.gsmArena.LOGGER
 import org.example.gsmArena.model.Data
+import org.example.gsmArena.service.RedisDataService
 import org.jsoup.Jsoup
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,10 +36,22 @@ fun addAbsentProtocol(urlString: String): URL {
     return URL("https://$urlWithoutLeadingSlashes")
 }
 
-fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.randomUUID()): Data {
+fun simpleGet(
+    redisDataService: RedisDataService,
+    urlString: String,
+    priceSelector: String,
+    uuid: UUID = UUID.randomUUID()
+): Data {
     val url = addAbsentProtocol(urlString)
 
     try {
+        val data1 = redisDataService.getData(uuid)
+
+        if (data1 != null) {
+            LOGGER.info("Get cached data from redis: $uuid")
+            return data1
+        }
+
         val response = Jsoup.connect(url.toString())
             .userAgent("Mozilla/5.0")
             .timeout(10000)
@@ -48,8 +61,8 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
         if (response.statusCode() == HttpURLConnection.HTTP_OK) {
             val contentType = response.contentType()
 
-            if (contentType != null && !isValidContentType(contentType))
-                return Data(
+            if (contentType != null && !isValidContentType(contentType)) {
+                val saveData = Data(
                     0,
                     url.host,
                     urlString = url.host,
@@ -57,6 +70,10 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
                     error = true,
                     uuid = uuid
                 )
+
+                redisDataService.saveData(saveData)
+                return saveData
+            }
 
             if (contentType != null && contentType.contains("application/json")) {
                 val json = Json.parseToJsonElement(response.body())
@@ -71,7 +88,7 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
                     throw RuntimeException("Cannot parse json")
                 }
 
-                return Data(
+                val saveData = Data(
                     0,
                     url.host,
                     url.toURI().toString(),
@@ -79,6 +96,9 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
                     resolveOrNull.toString().replace("\"", ""),
                     uuid = uuid
                 )
+
+                redisDataService.saveData(saveData)
+                return saveData
             }
 
             val parse = response.parse()
@@ -89,7 +109,10 @@ fun simpleGet(urlString: String, priceSelector: String, uuid: UUID = UUID.random
             }
 
             val price = select[0].text()
-            return Data(0, url.host, url.toURI().toString(), title, price, uuid = uuid)
+            val saveData = Data(0, url.host, url.toURI().toString(), title, price, uuid = uuid)
+
+            redisDataService.saveData(saveData)
+            return saveData
         }
     } catch (e: Exception) {
         LOGGER.error(e.stackTraceToString())
