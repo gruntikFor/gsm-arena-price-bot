@@ -35,6 +35,9 @@ class UserService(val userRepository: UserRepository) {
     }
 
     fun skipNoAdminTestMode(chatId: Long): Boolean {
+
+        if(1==1) return false;
+
         val skipMessage = !userRepository.isTestMode(chatId)
 
         if (skipMessage) {

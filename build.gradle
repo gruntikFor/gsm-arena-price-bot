@@ -40,8 +40,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
     implementation("com.eygraber:jsonpathkt-core:3.0.2")
     implementation("com.eygraber:jsonpathkt-kotlinx:3.0.2")
-//    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
-//    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.15.2")
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'

@@ -1,6 +1,5 @@
 package org.example.gsmArena.service
 
-import org.apache.commons.codec.binary.Hex
 import org.example.gsmArena.model.Data
 import org.springframework.data.redis.core.RedisTemplate
 import org.springframework.stereotype.Service
@@ -31,8 +30,8 @@ class RedisDataService(private val redisTemplate: RedisTemplate<String, Data>) {
     }
 
     fun getData(key: UUID): Data? {
-        val key = SITE_DATA_KEY_PREFIX + key
-        val data = redisTemplate.opsForValue().get(key)
+        val keyWithPrefix = SITE_DATA_KEY_PREFIX + key
+        val data = redisTemplate.opsForValue().get(keyWithPrefix)
         return data
     }
 }
