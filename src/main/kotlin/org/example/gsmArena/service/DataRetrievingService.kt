@@ -1,7 +1,5 @@
 package org.example.gsmArena.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.example.gsmArena.LOGGER
@@ -10,13 +8,8 @@ import org.example.gsmArena.model.Data
 import org.example.gsmArena.utils.PRICE_MAX_LENGTH
 import org.example.gsmArena.utils.sendMessage
 import org.example.gsmArena.utils.simpleGet
-import org.redisson.Redisson
-import org.redisson.api.RedissonClient
-import org.redisson.codec.JsonJacksonCodec
-import org.redisson.config.Config
-import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Service
-import java.util.Locale
+import java.util.*
 
 @Service
 class DataRetrievingService(

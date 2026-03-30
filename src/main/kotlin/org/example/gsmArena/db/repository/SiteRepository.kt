@@ -7,16 +7,18 @@ import com.mongodb.kotlin.client.MongoCollection
 import org.example.gsmArena.db.inter.Site
 import org.example.gsmArena.model.SiteData
 import org.springframework.stereotype.Repository
-import java.util.UUID
+import java.util.*
 
 @Repository
-class SiteRepository (val siteCollection: MongoCollection<SiteData>) : Site {
+class SiteRepository(val siteCollection: MongoCollection<SiteData>) : Site {
 
     private val chatIdFilterFunction = { chatId: Long -> Filters.eq(SiteData::chatId.name, chatId) }
 
     override fun addSite(chatId: Long, site: SiteData) {
         val upsert = ReplaceOptions().upsert(true)
-        val filter = Filters.eq(SiteData::url.name, site.url)
+        val filterUrl = Filters.eq(SiteData::url.name, site.url)
+        val filterSelector = Filters.eq(SiteData::selector.name, site.selector)
+        val filter = Filters.and(filterUrl, filterSelector)
         siteCollection.replaceOne(filter, site, upsert)
     }
 

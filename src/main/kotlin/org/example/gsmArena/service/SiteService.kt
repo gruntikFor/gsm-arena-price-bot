@@ -20,9 +20,8 @@ class SiteService(
 
         if (parts.size == 3) {
             try {
-                val replacesSelector = parts[2].replace("\\s+".toRegex(), "")
-
                 val url = parts[1]
+                val replacesSelector = parts[2].replace("\\s+".toRegex(), "")
 
                 if (!validateUrl(bot, chatId, url)) return
 

@@ -1,7 +1,7 @@
 package org.example.gsmArena.model
 
 import java.io.Serializable
-import java.util.UUID
+import java.util.*
 
 data class Data(
     var id: Int = 0,
@@ -12,4 +12,4 @@ data class Data(
     val error: Boolean = false,
     val selector: String = "",
     val uuid: UUID = UUID.randomUUID()
-): Serializable
+) : Serializable

@@ -11,16 +11,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.*
 
-
 private const val POST = "POST"
-private const val GET = "GET"
 private val VALID_PREFIXES = listOf("http", "https")
 
+@Suppress("Unused")
 fun simplePost(url: String, pair: Pair<String, String>): Int {
     val connection = URL(url).openConnection() as HttpURLConnection
     connection.requestMethod = POST
     connection.setRequestProperty(pair.first, pair.second)
-
     return connection.responseCode
 }
 
@@ -36,6 +34,7 @@ fun addAbsentProtocol(urlString: String): URL {
     return URL("https://$urlWithoutLeadingSlashes")
 }
 
+@Suppress("NestedBlockDepth")
 fun simpleGet(
     redisDataService: RedisDataService,
     urlString: String,
@@ -45,11 +44,11 @@ fun simpleGet(
     val url = addAbsentProtocol(urlString)
 
     try {
-        val data1 = redisDataService.getData(uuid)
+        val data = redisDataService.getData(urlString, priceSelector)
 
-        if (data1 != null) {
-            LOGGER.info("Get cached data from redis: $uuid")
-            return data1
+        if (data != null) {
+            LOGGER.info("Get cached data from redis: ${redisDataService.calculateHash(urlString, priceSelector)}")
+            return data
         }
 
         val response = Jsoup.connect(url.toString())
@@ -94,7 +93,8 @@ fun simpleGet(
                     url.toURI().toString(),
                     "json no title",
                     resolveOrNull.toString().replace("\"", ""),
-                    uuid = uuid
+                    uuid = uuid,
+                    selector = priceSelector
                 )
 
                 redisDataService.saveData(saveData)
